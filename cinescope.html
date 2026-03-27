@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CineScope — Your World of Cinema</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #080c14;
+    --surface: #0f1520;
+    --surface2: #161e2e;
+    --accent: #e8a020;
+    --accent2: #e84040;
+    --text: #eef2f8;
+    --muted: #7a8899;
+    --border: rgba(255,255,255,0.07);
+    --card-w: 180px;
+    --card-h: 270px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; gap: 2rem;
+    padding: 0 2.5rem;
+    height: 64px;
+    background: linear-gradient(180deg, rgba(8,12,20,0.98) 0%, rgba(8,12,20,0.0) 100%);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .logo span { color: var(--text); }
+  .nav-links {
+    display: flex; gap: 1.8rem; list-style: none;
+    font-size: 0.88rem; font-weight: 500;
+  }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 1rem; }
+
+  .search-bar {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 0.4rem 1rem;
+    transition: border-color 0.2s;
+  }
+  .search-bar:focus-within { border-color: var(--accent); }
+  .search-bar input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-size: 0.85rem; width: 180px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .search-bar input::placeholder { color: var(--muted); }
+  .search-bar svg { color: var(--muted); flex-shrink: 0; }
+
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; height: 88vh; min-height: 520px;
+    display: flex; align-items: flex-end;
+    padding: 0 2.5rem 4rem;
+    overflow: hidden;
+    margin-top: 64px;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      120deg,
+      #0a0f1a 0%,
+      #0d1525 30%,
+      #1a0a0a 70%,
+      #100820 100%
+    );
+  }
+  .hero-bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 60% 40%, rgba(232,160,32,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 50% at 80% 20%, rgba(232,64,64,0.08) 0%, transparent 60%);
+  }
+  /* Fake cinematic poster placeholder */
+  .hero-poster {
+    position: absolute; right: 0; top: 0; bottom: 0;
+    width: 55%;
+    background: linear-gradient(
+      90deg,
+      var(--bg) 0%,
+      transparent 20%
+    ),
+    linear-gradient(135deg, #1a1030 0%, #2a1818 40%, #0e1a2a 100%);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .hero-poster::after {
+    content: '▶';
+    font-size: 6rem;
+    color: rgba(255,255,255,0.04);
+  }
+  /* Animated film grain */
+  .hero-poster::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 540px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: rgba(232,160,32,0.15);
+    border: 1px solid rgba(232,160,32,0.3);
+    color: var(--accent);
+    font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 0.3rem 0.8rem; border-radius: 4px;
+    margin-bottom: 1rem;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+  }
+  .hero-title em {
+    font-style: italic;
+    font-family: 'DM Serif Display', serif;
+    color: var(--accent);
+    letter-spacing: 0;
+  }
+  .hero-meta {
+    display: flex; align-items: center; gap: 1rem;
+    font-size: 0.82rem; color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .hero-meta .rating {
+    color: var(--accent); font-weight: 700; font-size: 0.9rem;
+  }
+  .hero-meta .dot { width: 3px; height: 3px; background: var(--muted); border-radius: 50%; }
+  .hero-desc {
+    font-size: 0.92rem; line-height: 1.7; color: rgba(238,242,248,0.75);
+    margin-bottom: 1.8rem; max-width: 460px;
+  }
+  .hero-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.75rem 1.6rem;
+    border-radius: 6px;
+    font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; border: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--accent); color: #000;
+  }
+  .btn-primary:hover { background: #f0b030; transform: translateY(-1px); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.13); }
+
+  /* ── GENRE CHIPS ── */
+  .genre-strip {
+    padding: 1.2rem 2.5rem;
+    display: flex; gap: 0.6rem; overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .genre-strip::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    padding: 0.45rem 1.1rem;
+    border-radius: 50px;
+    font-size: 0.8rem; font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: var(--surface);
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .chip:hover, .chip.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(232,160,32,0.08);
+  }
+
+  /* ── SECTION ── */
+  .section { padding: 0 0 2.5rem; }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2.5rem 1rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 1.5px;
+  }
+  .section-title span {
+    color: var(--accent);
+  }
+  .see-all {
+    font-size: 0.8rem; color: var(--accent);
+    cursor: pointer; text-decoration: none;
+    transition: opacity 0.2s;
+  }
+  .see-all:hover { opacity: 0.7; }
+
+  /* ── SCROLL ROW ── */
+  .scroll-row {
+    display: flex; gap: 1rem;
+    overflow-x: auto; padding: 0.2rem 2.5rem 0.8rem;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+  .scroll-row::-webkit-scrollbar { display: none; }
+
+  /* ── CARD ── */
+  .card {
+    flex-shrink: 0;
+    width: var(--card-w);
+    cursor: pointer;
+    scroll-snap-align: start;
+    transition: transform 0.25s;
+  }
+  .card:hover { transform: translateY(-6px) scale(1.02); }
+  .card:hover .card-overlay { opacity: 1; }
+  .card-thumb {
+    width: 100%; height: var(--card-h);
+    border-radius: 10px;
+    position: relative; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .card-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  /* Colorful placeholder posters */
+  .card-placeholder {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 0.5rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    text-align: center;
+    padding: 1rem;
+  }
+  .card-placeholder .big-icon { font-size: 2.5rem; }
+  .card-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.9) 100%);
+    opacity: 0;
+    transition: opacity 0.25s;
+    display: flex; flex-direction: column;
+    justify-content: flex-end; padding: 0.8rem;
+    border-radius: 10px;
+  }
+  .overlay-actions { display: flex; gap: 0.4rem; }
+  .oa-btn {
+    width: 30px; height: 30px;
+    border-radius: 50%; border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 0.75rem;
+    transition: transform 0.15s;
+  }
+  .oa-btn:hover { transform: scale(1.15); }
+  .oa-play { background: var(--accent); color: #000; }
+  .oa-add { background: rgba(255,255,255,0.15); color: #fff; }
+  .oa-like { background: rgba(255,255,255,0.15); color: #fff; }
+  .badge-top10 {
+    position: absolute; top: 8px; left: 8px;
+    background: var(--accent2); color: #fff;
+    font-size: 0.62rem; font-weight: 700;
+    padding: 2px 6px; border-radius: 3px;
+    letter-spacing: 0.5px;
+  }
+  .badge-new {
+    position: absolute; top: 8px; left: 8px;
+    background: #20b855; color: #fff;
+    font-size: 0.62rem; font-weight: 700;
+    padding: 2px 6px; border-radius: 3px;
+    letter-spacing: 0.5px;
+  }
+  .card-info { padding: 0.6rem 0.2rem 0; }
+  .card-title {
+    font-size: 0.82rem; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-bottom: 0.2rem;
+  }
+  .card-sub {
+    font-size: 0.72rem; color: var(--muted);
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .star { color: var(--accent); font-size: 0.7rem; }
+
+  /* ── WIDE CARD (landscape) ── */
+  .card-wide {
+    flex-shrink: 0; width: 280px; cursor: pointer;
+    scroll-snap-align: start;
+    transition: transform 0.25s;
+  }
+  .card-wide:hover { transform: translateY(-4px); }
+  .card-wide-thumb {
+    width: 100%; height: 158px;
+    border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .card-wide-inner {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+  }
+  .card-wide-info { padding: 0.6rem 0.2rem 0; }
+  .card-wide-title { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem; }
+  .card-wide-sub { font-size: 0.72rem; color: var(--muted); }
+
+  /* ── FEATURED BANNER ── */
+  .featured-banner {
+    margin: 0 2.5rem 2.5rem;
+    border-radius: 16px; overflow: hidden;
+    background: linear-gradient(135deg, #1a1030 0%, #2e0e1e 50%, #0e1a2a 100%);
+    border: 1px solid var(--border);
+    display: flex; align-items: stretch;
+    min-height: 160px;
+    position: relative;
+  }
+  .featured-banner::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 30% 50%, rgba(232,160,32,0.1) 0%, transparent 70%);
+  }
+  .fb-content {
+    padding: 2rem 2.5rem;
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative; z-index: 1;
+    flex: 1;
+  }
+  .fb-label {
+    font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.5rem;
+  }
+  .fb-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem; letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+  }
+  .fb-desc { font-size: 0.82rem; color: var(--muted); max-width: 400px; line-height: 1.5; }
+  .fb-art {
+    width: 200px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    opacity: 0.6;
+  }
+
+  /* ── WATCHLIST ── */
+  .watchlist-empty {
+    margin: 0 2.5rem;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .watchlist-empty svg { margin-bottom: 0.5rem; opacity: 0.4; }
+
+  /* ── MODAL ── */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%; max-width: 640px;
+    overflow: hidden;
+    animation: modalIn 0.25s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-hero {
+    height: 220px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 1rem; right: 1rem;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(0,0,0,0.5); border: none;
+    color: #fff; cursor: pointer; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-body { padding: 1.5rem 2rem 2rem; }
+  .modal-badge {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem; letter-spacing: 1px; margin-bottom: 0.5rem;
+  }
+  .modal-meta {
+    display: flex; gap: 1rem; font-size: 0.8rem; color: var(--muted);
+    margin-bottom: 1rem; flex-wrap: wrap;
+  }
+  .modal-meta .hl { color: var(--accent); font-weight: 600; }
+  .modal-desc { font-size: 0.88rem; line-height: 1.7; color: rgba(238,242,248,0.8); margin-bottom: 1.5rem; }
+  .modal-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  .modal-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .tag {
+    padding: 0.25rem 0.7rem; border-radius: 4px;
+    background: var(--surface2); color: var(--muted);
+    font-size: 0.72rem;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 0.7rem 1.4rem;
+    border-radius: 50px; font-size: 0.85rem;
+    display: flex; align-items: center; gap: 0.5rem;
+    z-index: 300; opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2rem 2.5rem;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+    color: var(--muted); font-size: 0.78rem;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem; letter-spacing: 2px;
+    color: var(--muted);
+  }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { color: var(--muted); text-decoration: none; }
+  .footer-links a:hover { color: var(--text); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    :root { --card-w: 140px; --card-h: 210px; }
+    nav { padding: 0 1rem; }
+    .nav-links { display: none; }
+    .search-bar input { width: 120px; }
+    .hero { padding: 0 1rem 2.5rem; }
+    .section-header, .genre-strip, .scroll-row { padding-left: 1rem; padding-right: 1rem; }
+    .featured-banner { margin: 0 1rem 2rem; }
+    .fb-art { display: none; }
+  }
+
+  /* ── FADE-IN ANIMATION ── */
+  .fade-in {
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.5s ease forwards;
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in:nth-child(1) { animation-delay: 0.05s; }
+  .fade-in:nth-child(2) { animation-delay: 0.1s; }
+  .fade-in:nth-child(3) { animation-delay: 0.15s; }
+  .fade-in:nth-child(4) { animation-delay: 0.2s; }
+  .fade-in:nth-child(5) { animation-delay: 0.25s; }
+  .fade-in:nth-child(6) { animation-delay: 0.3s; }
+  .fade-in:nth-child(7) { animation-delay: 0.35s; }
+  .fade-in:nth-child(8) { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">CINE<span>SCOPE</span></a>
+  <ul class="nav-links">
+    <li><a class="active">Home</a></li>
+    <li><a onclick="showToast('🎬 Movies section')">Movies</a></li>
+    <li><a onclick="showToast('📺 Shows section')">TV Shows</a></li>
+    <li><a onclick="showToast('🎭 New & Hot')">New & Hot</a></li>
+    <li><a onclick="openWatchlist()">My List</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="search-bar">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input id="searchInput" type="text" placeholder="Search movies, shows…" oninput="handleSearch(this.value)"/>
+    </div>
+    <div class="avatar">YO</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero fade-in" style="animation-delay:0s">
+  <div class="hero-bg"></div>
+  <div class="hero-poster"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🏆 #1 Trending This Week</div>
+    <h1 class="hero-title">Dune:<br><em>Part Two</em></h1>
+    <div class="hero-meta">
+      <span class="rating">★ 8.8</span>
+      <span class="dot"></span>
+      <span>2024</span>
+      <span class="dot"></span>
+      <span>2h 46m</span>
+      <span class="dot"></span>
+      <span>Sci-Fi · Epic</span>
+    </div>
+    <p class="hero-desc">Paul Atreides unites with Chani and the Fremen while on a warpath of revenge against the conspirators who destroyed his family. Facing a choice between love and the fate of the known universe, he must prevent a terrible future only he can foresee.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" onclick="openModal('dune')">▶ &nbsp;Play Now</button>
+      <button class="btn btn-ghost" onclick="addToWatchlist('Dune: Part Two')">+ Add to List</button>
+      <button class="btn btn-ghost" onclick="openModal('dune')">ℹ More Info</button>
+    </div>
+  </div>
+</section>
+
+<!-- GENRE CHIPS -->
+<div class="genre-strip">
+  <div class="chip active" onclick="filterGenre(this,'all')">All</div>
+  <div class="chip" onclick="filterGenre(this,'action')">Action</div>
+  <div class="chip" onclick="filterGenre(this,'drama')">Drama</div>
+  <div class="chip" onclick="filterGenre(this,'sci-fi')">Sci-Fi</div>
+  <div class="chip" onclick="filterGenre(this,'thriller')">Thriller</div>
+  <div class="chip" onclick="filterGenre(this,'comedy')">Comedy</div>
+  <div class="chip" onclick="filterGenre(this,'horror')">Horror</div>
+  <div class="chip" onclick="filterGenre(this,'animation')">Animation</div>
+  <div class="chip" onclick="filterGenre(this,'romance')">Romance</div>
+  <div class="chip" onclick="filterGenre(this,'documentary')">Documentary</div>
+  <div class="chip" onclick="filterGenre(this,'fantasy')">Fantasy</div>
+</div>
+
+<!-- TRENDING NOW -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">🔥 Trending <span>Now</span></h2>
+    <a class="see-all" onclick="showToast('📽 All trending titles')">See all →</a>
+  </div>
+  <div class="scroll-row" id="trending-row">
+    <!-- Cards injected by JS -->
+  </div>
+</section>
+
+<!-- FEATURED BANNER -->
+<div class="featured-banner">
+  <div class="fb-content">
+    <div class="fb-label">✦ This Weekend's Pick</div>
+    <div class="fb-title">Oppenheimer — Director's Cut</div>
+    <div class="fb-desc">Experience Christopher Nolan's masterpiece with 20 minutes of never-before-seen footage. Available in IMAX sound.</div>
+    <div style="margin-top:1rem">
+      <button class="btn btn-primary" style="padding:0.6rem 1.2rem;font-size:0.82rem" onclick="showToast('🎬 Playing Oppenheimer')">Watch Now</button>
+    </div>
+  </div>
+  <div class="fb-art">☢️</div>
+</div>
+
+<!-- CONTINUE WATCHING -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">▶ Continue <span>Watching</span></h2>
+    <a class="see-all" onclick="showToast('📺 All continue watching')">See all →</a>
+  </div>
+  <div class="scroll-row" id="continue-row"></div>
+</section>
+
+<!-- TOP RATED -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">⭐ Top <span>Rated</span></h2>
+    <a class="see-all" onclick="showToast('🏆 All top-rated titles')">See all →</a>
+  </div>
+  <div class="scroll-row" id="toprated-row"></div>
+</section>
+
+<!-- NEW RELEASES -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">🆕 New <span>Releases</span></h2>
+    <a class="see-all">See all →</a>
+  </div>
+  <div class="scroll-row" id="new-row"></div>
+</section>
+
+<!-- BECAUSE YOU WATCHED -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">💡 Because You Watched <span>Interstellar</span></h2>
+    <a class="see-all">See all →</a>
+  </div>
+  <div class="scroll-row" id="rec-row"></div>
+</section>
+
+<!-- MY WATCHLIST -->
+<section class="section" id="watchlist-section">
+  <div class="section-header">
+    <h2 class="section-title">📌 My <span>Watchlist</span></h2>
+    <a class="see-all" onclick="showToast('📋 Full watchlist')">Manage →</a>
+  </div>
+  <div id="watchlist-container">
+    <div class="watchlist-empty">
+      <div style="font-size:2rem;margin-bottom:0.5rem">🎬</div>
+      <div style="font-weight:600;margin-bottom:0.3rem">Your list is empty</div>
+      <div>Hit + on any title to save it here</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">CINESCOPE</div>
+  <div class="footer-links">
+    <a href="#">About</a>
+    <a href="#">Help</a>
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+  </div>
+  <div>© 2025 CineScope. All rights reserved.</div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modal-inner">
+    <div class="modal-hero" id="modal-hero">
+      <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-badge" id="modal-badge"></div>
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-meta" id="modal-meta"></div>
+      <div class="modal-tags" id="modal-tags"></div>
+      <div class="modal-desc" id="modal-desc"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+const movies = [
+  { id:'dune',     emoji:'🏜️', title:'Dune: Part Two',        year:2024, rating:8.8, genre:'sci-fi',    runtime:'2h 46m', desc:'Paul Atreides unites with Chani and the Fremen on a warpath of revenge. A choice between love and fate awaits.',   tags:['Sci-Fi','Epic','Drama'],      color:'linear-gradient(135deg,#1a1200,#2a1800)', badge:'top10' },
+  { id:'oppie',   emoji:'☢️', title:'Oppenheimer',            year:2023, rating:8.9, genre:'drama',     runtime:'3h 0m',  desc:'The story of J. Robert Oppenheimer and his role in the development of the atomic bomb during WWII.',               tags:['Drama','History','Thriller'], color:'linear-gradient(135deg,#1a0a00,#2a1000)', badge:'top10' },
+  { id:'poor',    emoji:'🫀', title:"Poor Things",            year:2023, rating:8.3, genre:'fantasy',   runtime:'2h 21m', desc:'A young woman brought back to life embarks on a voyage of self-discovery. Wildly original and visually stunning.', tags:['Fantasy','Drama','Dark Comedy'], color:'linear-gradient(135deg,#0a1a0a,#1a2a10)', badge:null   },
+  { id:'zone',    emoji:'⛓️', title:'Zone of Interest',       year:2023, rating:7.8, genre:'drama',     runtime:'1h 45m', desc:'A Nazi commandant and his wife try to build a dream life beside the walls of Auschwitz concentration camp.',      tags:['Drama','War','History'],      color:'linear-gradient(135deg,#0a0a14,#14141a)', badge:null   },
+  { id:'past',    emoji:'🌊', title:'Past Lives',             year:2023, rating:7.9, genre:'romance',   runtime:'1h 46m', desc:'Two childhood sweethearts reunite twice over 24 years. A film about love, choices, and lives we cannot live.',      tags:['Romance','Drama'],            color:'linear-gradient(135deg,#0a0a1a,#0a1020)', badge:null   },
+  { id:'salt',    emoji:'🎭', title:'Saltburn',               year:2023, rating:7.4, genre:'thriller',  runtime:'2h 11m', desc:'A student is drawn into the world of a charming, aristocratic classmate during a summer at his family estate.',     tags:['Thriller','Drama','Dark'],    color:'linear-gradient(135deg,#100818,#1a0a28)', badge:'top10'},
+  { id:'killers', emoji:'🔫', title:'Killers of the Flower Moon',year:2023,rating:7.6,genre:'drama',   runtime:'3h 26m', desc:"Martin Scorsese's epic about the systematic murders of oil-rich Osage Nation members in 1920s Oklahoma.",           tags:['Drama','Crime','History'],    color:'linear-gradient(135deg,#1a0800,#2a1400)', badge:null   },
+  { id:'spider',  emoji:'🕷️', title:'Spider-Man: Across the Spider-Verse',year:2023,rating:8.6,genre:'animation',runtime:'2h 20m',desc:"Miles Morales catapults across the Multiverse in this visually breathtaking animated sequel.",              tags:['Animation','Action','Sci-Fi'],color:'linear-gradient(135deg,#0a0a2a,#20082a)', badge:'top10'},
+  { id:'avatar',  emoji:'🌿', title:'Avatar: Way of Water',   year:2022, rating:7.6, genre:'sci-fi',   runtime:'3h 12m', desc:"Jake Sully and Neytiri's family faces a new threat on Pandora in James Cameron's stunning underwater sequel.",      tags:['Sci-Fi','Action','Epic'],     color:'linear-gradient(135deg,#001a14,#001820)', badge:null   },
+  { id:'inter',   emoji:'🌌', title:'Interstellar',           year:2014, rating:8.7, genre:'sci-fi',   runtime:'2h 49m', desc:'A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.',               tags:['Sci-Fi','Drama','Epic'],      color:'linear-gradient(135deg,#0a0a14,#020210)', badge:null   },
+  { id:'dark',    emoji:'🌑', title:'Tenet',                  year:2020, rating:7.3, genre:'thriller',  runtime:'2h 30m', desc:"A CIA agent embarks on a time-bending mission involving a secret organization called Tenet.",                       tags:['Thriller','Sci-Fi','Action'], color:'linear-gradient(135deg,#0a0a0a,#101018)', badge:null   },
+  { id:'bard',    emoji:'🎵', title:'Maestro',                year:2023, rating:6.8, genre:'drama',     runtime:'2h 9m',  desc:'A biopic about Leonard Bernstein and his lifelong love affair, all while he pursues a brilliant career.',           tags:['Drama','Biography','Music'],  color:'linear-gradient(135deg,#14100a,#1a1400)', badge:'new'  },
+  { id:'wonka',   emoji:'🍫', title:'Wonka',                  year:2023, rating:7.1, genre:'fantasy',   runtime:'1h 56m', desc:'How the world came to know the one and only Willy Wonka, and how he became the greatest inventor and chocolatier.', tags:['Fantasy','Family','Musical'], color:'linear-gradient(135deg,#14000a,#200818)', badge:'new'  },
+  { id:'aqua',    emoji:'🔱', title:'Aquaman 2',              year:2023, rating:5.5, genre:'action',    runtime:'2h 4m',  desc:'Arthur Curry enlists the help of his imprisoned brother Orm as a villain wields an ancient power.',                 tags:['Action','Fantasy','Superhero'],color:'linear-gradient(135deg,#001828,#001420)', badge:null  },
+  { id:'wish',    emoji:'⭐', title:'Wish',                   year:2023, rating:6.0, genre:'animation', runtime:'1h 35m', desc:"Disney's centennial film about a young girl who makes a wish on a star and discovers the power within herself.",    tags:['Animation','Family','Fantasy'],color:'linear-gradient(135deg,#0a0a20,#14103a)', badge:'new' },
+  { id:'civil',   emoji:'⚔️', title:'Civil War',              year:2024, rating:7.3, genre:'thriller',  runtime:'1h 49m', desc:'In a near-future America torn apart by civil war, a team of journalists race to reach the president.',               tags:['Thriller','Drama','Action'],  color:'linear-gradient(135deg,#0e0e0a,#181408)', badge:'new'  },
+];
+
+const continueWatching = [
+  { title:'Interstellar', emoji:'🌌', progress:68, color:'linear-gradient(135deg,#0a0a14,#020210)' },
+  { title:'Succession S4', emoji:'💼', progress:40, color:'linear-gradient(135deg,#0a0e1a,#101828)' },
+  { title:'The Bear S3', emoji:'🍳', progress:22, color:'linear-gradient(135deg,#1a0a00,#2a1000)' },
+  { title:'Shogun', emoji:'⚔️', progress:55, color:'linear-gradient(135deg,#14100a,#201408)' },
+  { title:'True Detective', emoji:'🔍', progress:80, color:'linear-gradient(135deg,#0a1a0a,#081408)' },
+];
+
+let watchlist = [];
+
+// ── RENDER CARDS ──
+function makeCard(m, showBadge=true) {
+  const div = document.createElement('div');
+  div.className = 'card fade-in';
+  div.innerHTML = `
+    <div class="card-thumb">
+      <div class="card-placeholder" style="background:${m.color}">
+        <span class="big-icon">${m.emoji}</span>
+        <span>${m.title.split(':')[0]}</span>
+      </div>
+      ${showBadge && m.badge==='top10' ? '<span class="badge-top10">TOP 10</span>' : ''}
+      ${showBadge && m.badge==='new'   ? '<span class="badge-new">NEW</span>' : ''}
+      <div class="card-overlay">
+        <div class="overlay-actions">
+          <button class="oa-btn oa-play" onclick="openModal('${m.id}');event.stopPropagation()">▶</button>
+          <button class="oa-btn oa-add"  onclick="addToWatchlist('${m.title}');event.stopPropagation()">+</button>
+          <button class="oa-btn oa-like" onclick="showToast('👍 Liked!');event.stopPropagation()">♥</button>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <div class="card-title">${m.title}</div>
+      <div class="card-sub"><span class="star">★</span>${m.rating} · ${m.year}</div>
+    </div>`;
+  div.onclick = () => openModal(m.id);
+  return div;
+}
+
+function makeContinueCard(c) {
+  const div = document.createElement('div');
+  div.className = 'card-wide fade-in';
+  div.innerHTML = `
+    <div class="card-wide-thumb">
+      <div class="card-wide-inner" style="background:${c.color}">${c.emoji}</div>
+      <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(255,255,255,0.1)">
+        <div style="height:100%;width:${c.progress}%;background:var(--accent);border-radius:2px"></div>
+      </div>
+    </div>
+    <div class="card-wide-info">
+      <div class="card-wide-title">${c.title}</div>
+      <div class="card-wide-sub">${c.progress}% watched · Resume</div>
+    </div>`;
+  div.onclick = () => showToast(`▶ Resuming ${c.title}`);
+  return div;
+}
+
+function renderRows() {
+  const trending = movies.filter(m => ['dune','oppie','salt','spider','civil'].includes(m.id));
+  const topRated = [...movies].sort((a,b) => b.rating - a.rating).slice(0, 8);
+  const newReleases = movies.filter(m => m.badge === 'new' || m.year === 2024);
+  const recs = movies.filter(m => m.genre === 'sci-fi' || m.genre === 'thriller').slice(0, 7);
+
+  trending.forEach(m => document.getElementById('trending-row').appendChild(makeCard(m)));
+  continueWatching.forEach(c => document.getElementById('continue-row').appendChild(makeContinueCard(c)));
+  topRated.forEach(m => document.getElementById('toprated-row').appendChild(makeCard(m)));
+  newReleases.forEach(m => document.getElementById('new-row').appendChild(makeCard(m)));
+  recs.forEach(m => document.getElementById('rec-row').appendChild(makeCard(m)));
+}
+
+// ── MODAL ──
+function openModal(id) {
+  const m = movies.find(x => x.id === id);
+  if (!m) return;
+  const modal = document.getElementById('modal');
+  document.getElementById('modal-hero').style.background = m.color;
+  document.getElementById('modal-hero').innerHTML = `<button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button><span style="font-size:5rem">${m.emoji}</span>`;
+  document.getElementById('modal-badge').textContent = m.tags.join(' · ');
+  document.getElementById('modal-title').textContent = m.title;
+  document.getElementById('modal-meta').innerHTML = `
+    <span class="hl">★ ${m.rating}</span>
+    <span>${m.year}</span>
+    <span>${m.runtime}</span>
+    <span>${m.genre.charAt(0).toUpperCase()+m.genre.slice(1)}</span>`;
+  document.getElementById('modal-tags').innerHTML = m.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  document.getElementById('modal-desc').textContent = m.desc;
+  document.getElementById('modal-actions').innerHTML = `
+    <button class="btn btn-primary" onclick="showToast('▶ Playing ${m.title}')">▶ &nbsp;Play Now</button>
+    <button class="btn btn-ghost"   onclick="addToWatchlist('${m.title}')">+ My List</button>
+    <button class="btn btn-ghost"   onclick="showToast('📤 Link copied!')">Share</button>`;
+  modal.classList.add('open');
+}
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) document.getElementById('modal').classList.remove('open');
+}
+
+// ── WATCHLIST ──
+function addToWatchlist(title) {
+  if (watchlist.includes(title)) { showToast('Already in your list ✓'); return; }
+  watchlist.push(title);
+  showToast(`✅ "${title}" added to list`);
+  renderWatchlist();
+}
+function renderWatchlist() {
+  const c = document.getElementById('watchlist-container');
+  if (watchlist.length === 0) {
+    c.innerHTML = `<div class="watchlist-empty"><div style="font-size:2rem;margin-bottom:0.5rem">🎬</div><div style="font-weight:600;margin-bottom:0.3rem">Your list is empty</div><div>Hit + on any title to save it here</div></div>`;
+    return;
+  }
+  c.innerHTML = `<div class="scroll-row">${watchlist.map((t,i) => {
+    const m = movies.find(x => x.title === t) || { emoji:'🎬', color:'linear-gradient(135deg,#111,#222)', title:t, rating:'—', year:'—' };
+    return `<div class="card fade-in" onclick="showToast('▶ Playing ${t}')">
+      <div class="card-thumb">
+        <div class="card-placeholder" style="background:${m.color}"><span class="big-icon">${m.emoji}</span><span>${t.split(':')[0]}</span></div>
+        <div class="card-overlay">
+          <div class="overlay-actions">
+            <button class="oa-btn oa-play">▶</button>
+            <button class="oa-btn oa-add" onclick="removeFromWatchlist(${i},event)">✕</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-info"><div class="card-title">${t}</div><div class="card-sub">My List</div></div>
+    </div>`;
+  }).join('')}</div>`;
+}
+function removeFromWatchlist(i, e) {
+  e.stopPropagation();
+  watchlist.splice(i, 1);
+  showToast('Removed from list');
+  renderWatchlist();
+}
+function openWatchlist() {
+  document.getElementById('watchlist-section').scrollIntoView({ behavior:'smooth' });
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── GENRE FILTER ──
+function filterGenre(el, genre) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  showToast(`🎬 Filtering: ${genre === 'all' ? 'All' : genre}`);
+}
+
+// ── SEARCH ──
+function handleSearch(val) {
+  if (!val.trim()) return;
+  const results = movies.filter(m =>
+    m.title.toLowerCase().includes(val.toLowerCase()) ||
+    m.genre.toLowerCase().includes(val.toLowerCase())
+  );
+  if (results.length > 0) showToast(`🔍 Found ${results.length} result(s) for "${val}"`);
+}
+
+// ── INIT ──
+renderRows();
+</script>
+</body>
+</html>
